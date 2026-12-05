@@ -417,22 +417,22 @@ export default function Intro({ stage, onPhase, onEnter }) {
           </div>
         </section>
 
-        {/* 3. problem (globe flies down) */}
+       {/* 3. problem (globe flies down) */}
         <section className="relative flex min-h-[140vh] items-center px-6 sm:px-16">
           <div className="max-w-xl">
-            <p className="reveal mb-6 font-display text-lg font-bold text-amber">{s3.kicker}</p>
-            <div className="space-y-4">
+            <p className="reveal mb-3 font-display text-base font-bold text-amber sm:text-lg">{s3.kicker}</p>
+            <div className="space-y-2.5">
               {s3.stats.map((st) => (
-                <div key={st.value} className="reveal glass flex items-center gap-5 rounded-2xl p-5">
-                  <span className="num min-w-[5.5rem] text-4xl font-semibold text-amber" dir="ltr">{st.value}</span>
-                  <span className="text-base text-ink/90 sm:text-lg">
+                <div key={st.value} className="reveal glass flex items-center gap-4 rounded-xl p-3.5 sm:p-4">
+                  <span className="num min-w-[4.5rem] text-2xl font-semibold text-amber sm:text-3xl" dir="ltr">{st.value}</span>
+                  <span className="text-xs text-ink/90 sm:text-sm">
                     {st.label}
                     {st.source && <Source k={st.source} />}
                   </span>
                 </div>
               ))}
             </div>
-            {s3.lines[0] && <p className="reveal mt-5 text-ink/75">{s3.lines[0]}</p>}
+            {s3.lines[0] && <p className="reveal mt-3 text-xs text-ink/75 sm:text-sm">{s3.lines[0]}</p>}
           </div>
         </section>
 

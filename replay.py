@@ -44,6 +44,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
+from hybrid_engine import compute_hybrid_risk
 
 import numpy as np
 import pandas as pd
@@ -414,12 +415,51 @@ async def lifespan(app):
 app = FastAPI(title="Maritime Sentinel - ship feed", lifespan=lifespan)
 
 
+def enrich_with_hybrid_risk(points):
+    """حساب الخطر الهجين لكل سفينة بناءً على بعد المسافة عن سفينتنا (own_ship)"""
+    own_pt = next((p for p in points if p.get("source") == "own"), None)
+    
+    for p in points:
+        if p.get("source") == "own":
+            p["hybrid_score"] = 0.0
+            p["threat_level"] = "LOW"
+            continue
+        
+        # 1. حساب المسافة بالكيلومتر عن سفينتنا
+        if own_pt and p.get("lat") and p.get("lon"):
+            d_lat = (p["lat"] - own_pt["lat"]) * (M_PER_DEG_LAT / 1000.0)
+            d_lon = (p["lon"] - own_pt["lon"]) * (math.cos(math.radians(own_pt["lat"])) * M_PER_DEG_LON_EQ / 1000.0)
+            dist_km = math.hypot(d_lat, d_lon)
+        else:
+            dist_km = 5.0
+            
+        # 2. تقدير خطورة المسار وثقة الكشف البصري حسب نوع السيناريو والمسافة
+        track_id = str(p.get("track_id", "")).lower()
+        if any(k in track_id for k in ["approach", "attack", "mother", "turn"]):
+            ais_score = max(30.0, min(100.0, 100.0 - (dist_km * 12)))
+            yolo_conf = max(0.2, min(0.95, 1.0 - (dist_km / 6.0)))
+        else:
+            ais_score = 10.0
+            yolo_conf = 0.40
+
+        # 3. استدعاء المحرك الهجين
+        res = compute_hybrid_risk(ais_score, yolo_conf, dist_km)
+        p["hybrid_score"] = res["hybrid_score"]
+        p["threat_level"] = res["threat_level"]
+
+    return points
+
+
 def frame(t, speed):
     ts = iso(t)
     if MODE == "REPLAY":
         points = tracks_at(REPLAY.tracks, t, ts) + tracks_at(REPLAY.targets(speed), t, ts)
     else:
         points = live_points(t, ts, SETTINGS) + tracks_at(Live.sims, t, ts)
+    
+    # دمج وتحديث درجات الخطر الهجينة لكل نقطة قبل إرسالها للواجهة
+    points = enrich_with_hybrid_risk(points)
+    
     return {"mode": MODE, "t": ts, "speed": speed, "points": points}
 
 
