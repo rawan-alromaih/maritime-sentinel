@@ -1,0 +1,62 @@
+{
+  "source": "Crime at Sea (IMB data 1993-2020), Benden et al. 2021, doi:10.5334/johd.39",
+  "attacks_total": 7511,
+  "vessel_status": {
+    "known_records": 6595,
+    "pct": {
+      "Anchored": 49.7,
+      "Underway": 40.4,
+      "Berthed": 9.9
+    }
+  },
+  "hour_of_day": {
+    "known_records": 1149,
+    "pct_by_6h": {
+      "00-06": 41.1,
+      "06-12": 16.8,
+      "12-18": 14.3,
+      "18-24": 27.9
+    },
+    "night_pct_18_to_06": 68.9,
+    "note": "time is missing in most records and mixes local time and UTC"
+  },
+  "vessel_type": {
+    "known_records": 1173,
+    "pct": {
+      "Tanker": 39.5,
+      "Bulk carrier": 27.7,
+      "Container": 10.2,
+      "Tug / offshore": 8.1,
+      "General / other cargo": 7.8,
+      "Other": 4.3,
+      "Fishing vessel": 2.3
+    }
+  },
+  "attack_type_by_status_pct": {
+    "Anchored": {
+      "Attempted": 13.0,
+      "Boarded": 85.3,
+      "Hijacked": 1.6
+    },
+    "Berthed": {
+      "Attempted": 8.5,
+      "Boarded": 90.7,
+      "Hijacked": 0.6
+    },
+    "Underway": {
+      "Attempted": 52.6,
+      "Boarded": 32.6,
+      "Hijacked": 14.6
+    }
+  },
+  "shore_distance_km_underway": {
+    "count": 2664.0,
+    "mean": 118.3,
+    "std": 187.3,
+    "min": 0.1,
+    "50%": 42.0,
+    "75%": 113.6,
+    "90%": 386.5,
+    "max": 1024.0
+  }
+}
