@@ -265,22 +265,44 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=40, help="random runs per scenario type")
     ap.add_argument("--out", default="risk_eval.json")
+    ap.add_argument("--seed-offset", type=int, default=0, help="seed offset for held-out evaluation")
+    ap.add_argument("--pos-noise", type=float, default=None, help="radar position noise in meters")
+    ap.add_argument("--drop", type=float, default=None, help="radar reading drop probability")
     ap.add_argument("--no-real", action="store_true", help="skip the real AIS test")
     ap.add_argument("--config", help='try engine settings, e.g. \'{"approach_cpa_nm": 1.0}\'')
     a = ap.parse_args()
+    
     if a.config:
         ENGINE_CONFIG = json.loads(a.config)
+
+    if a.pos_noise is not None:
+        NOISE["pos_m"] = a.pos_noise
+    if a.drop is not None:
+        NOISE["drop"] = a.drop
 
     runs = []
     for i, kind in enumerate(THREATS + BENIGN):
         for s in range(a.runs):
-            runs.append({"kind": kind, "boats": run_scenario(kind, seed=1000 * i + s)})
+            runs.append({"kind": kind, "boats": run_scenario(kind, seed=a.seed_offset + 1000 * i + s)})
         print(f"  {kind}: {a.runs} runs")
-    result = {"settings": {"engine_overrides": ENGINE_CONFIG, "runs_per_type": a.runs, "step_s": STEP_S, "radar_noise": NOISE, "own_ship": OWN,
-                           "in_time_m": IN_TIME_M, "arrive_m": ARRIVE_M},
-              "simulated": summarise(runs)}
+        
+    result = {
+        "settings": {
+            "engine_overrides": ENGINE_CONFIG,
+            "runs_per_type": a.runs,
+            "seed_offset": a.seed_offset,
+            "step_s": STEP_S,
+            "radar_noise": NOISE,
+            "own_ship": OWN,
+            "in_time_m": IN_TIME_M,
+            "arrive_m": ARRIVE_M,
+        },
+        "simulated": summarise(runs),
+    }
+    
     if not a.no_real:
         result["real_ais"] = real_ais_false_alarms()
+        
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
